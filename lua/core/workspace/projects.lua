@@ -8,10 +8,12 @@ M.base_dirs = {
   vim.fn.expand("~/Desktop"),
   vim.fn.expand("~/.config/nvim"),
   vim.fn.expand("~/Documents"),
+  vim.fn.expand("~/.config"),
 }
 
 -- Files that indicate a project
 M.project_markers = {
+  ".gitignore",
 	".git",
 	"package.json",
 	"pyproject.toml",
