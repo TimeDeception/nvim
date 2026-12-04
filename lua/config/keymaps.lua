@@ -17,9 +17,24 @@ map("n", "<Tab>", "<cmd>bnext<CR>", opts)
 map("n", "<S-Tab>", "<cmd>bprevious<CR>", opts)
 map("n", "<leader>bd", "<cmd>bdelete<CR>", { desc = "Close buffer" })
 
--- Window splits (useful even on phone for horizontal splits)
-map("n", "<leader>sv", "<cmd>vsplit<CR>", { desc = "Vertical split" })
-map("n", "<leader>sh", "<cmd>split<CR>", { desc = "Horizontal split" })
+-- Window splits (always split the editor, never the file tree)
+local function split_in_editor(cmd)
+	return function()
+		if vim.bo.filetype == "neo-tree" then
+			vim.cmd("wincmd l")
+		end
+		vim.cmd(cmd)
+	end
+end
+
+map("n", "<leader>sv", split_in_editor("vsplit"), { desc = "Vertical split" })
+map("n", "<leader>sh", split_in_editor("split"), { desc = "Horizontal split" })
+
+-- Window navigation (tree / editor / terminal)
+map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
+map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
+map("n", "<C-k>", "<C-w>k", { desc = "Window up" })
+map("n", "<C-l>", "<C-w>l", { desc = "Window right" })
 
 -- Terminal mode escaping
 map("t", "<C-h>", [[<C-\><C-n><C-w>h]], opts)
@@ -51,12 +66,20 @@ if not is_termux then
 		require("config.theme").next()
 	end, { desc = "Cycle colorscheme" })
 else
-	-- Phone-only (simpler alternatives to Telescope/Neo-tree/ToggleTerm)
+	-- Phone-only (simpler alternatives to Telescope/Neo-tree)
 	map("n", "<leader>ff", ":find ", { desc = "Find file" })
 	map("n", "<leader>fg", ":vimgrep ", { desc = "Grep" })
 	map("n", "<leader>e", "<cmd>Explore<CR>", { desc = "File explorer" })
-	map("n", "<leader>tt", "<cmd>terminal<CR>", { desc = "Open terminal" })
 	map("n", "<leader>ut", function()
 		vim.cmd.colorscheme("habamax")
 	end, { desc = "Reset theme" })
 end
+
+-- Terminal toggle (works everywhere) - VS Code-style panel under the editor
+map("n", "<leader>tt", function()
+	require("core.workspace.terminal").toggle()
+end, { desc = "Toggle terminal" })
+map({ "n", "t" }, "<C-\\>", function()
+	require("core.workspace.terminal").toggle()
+end, { desc = "Toggle terminal" })
+

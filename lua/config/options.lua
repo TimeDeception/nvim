@@ -25,6 +25,10 @@ vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
 vim.opt.wildmode = { "longest", "list" }
+-- Over SSH there is no local clipboard: copy through the terminal (OSC 52).
+if vim.env.SSH_TTY then
+	vim.g.clipboard = "osc52"
+end
 vim.opt.clipboard = "unnamedplus"
 vim.opt.fileencoding = "utf-8"
 vim.opt.undofile = true
@@ -73,6 +77,9 @@ else
 	-- LAPTOP
 	--------------------------------------------------------
 
+	vim.opt.equalalways = false
+	vim.opt.splitright = true
+	vim.opt.splitbelow = true
 	vim.opt.termguicolors = true
 	vim.opt.showtabline = 2
 
