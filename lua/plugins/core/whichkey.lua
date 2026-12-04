@@ -2,14 +2,14 @@ return {
 	"folke/which-key.nvim",
 	event = "VeryLazy",
 	config = function()
-		require("which-key").setup({
-			window = {
+		local wk = require("which-key")
+		wk.setup({
+			-- which-key v3 renamed `window` to `win` (`window` is ignored with a warning)
+			win = {
 				border = "single",
-				margin = { 1, 0, 1, 0 },
 			},
 		})
 
-		local wk = require("which-key")
 		wk.add({
 			{ "<leader>f", group = "file/find" },
 			{ "<leader>e", desc = "File explorer" },
@@ -18,6 +18,7 @@ return {
 			{ "<leader>b", group = "buffer" },
 			{ "<leader>s", group = "split" },
 			{ "<leader>t", group = "terminal" },
+			{ "<leader>u", group = "ui" },
 		})
 	end,
 }

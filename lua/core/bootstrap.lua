@@ -1,20 +1,31 @@
 local workspace = require("core.workspace.manager")
 
--- Save session on exit
-vim.api.nvim_create_autocmd("VimLeavePre", {
+-- Workspace sessions apply only when Neovim starts with no file arguments
+-- (`nvim` in a project). `nvim somefile` neither loads nor saves a session,
+-- so quick edits don't overwrite the project's saved layout.
+
+-- Auto load workspace on startup.
+-- nested = true: without it, the BufRead/FileType autocmds of the restored
+-- buffers don't fire, so treesitter, LSP and filetype plugins skip them.
+vim.api.nvim_create_autocmd("VimEnter", {
+	nested = true,
 	callback = function()
-		local path = workspace.detect_root()
-		require("core.workspace.sessions").save(path)
+		if vim.fn.argc() ~= 0 then
+			return
+		end
+		local ws = workspace.detect_root()
+		vim.g.workspace_root = ws
+		workspace.register(ws)
+		require("core.workspace.sessions").load(ws)
 	end,
 })
 
--- Auto load workspace on startup
-vim.api.nvim_create_autocmd("VimEnter", {
+-- Save session on exit (only for workspace sessions, see above)
+vim.api.nvim_create_autocmd("VimLeavePre", {
 	callback = function()
-		if vim.fn.argc() == 0 then
-			local ws = workspace.detect_root()
-			workspace.register(ws)
-			require("core.workspace.sessions").load(ws)
+		local ws = vim.g.workspace_root
+		if ws then
+			require("core.workspace.sessions").save(ws)
 		end
 	end,
 })

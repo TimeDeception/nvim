@@ -1,82 +1,46 @@
+-- LSP on Neovim 0.11+: servers are configured with vim.lsp.config() and turned
+-- on with vim.lsp.enable(). Keymaps are global in lua/config/keymaps.lua, so
+-- there is no per-server on_attach here (it only repeated those maps).
+local servers = { "lua_ls", "ts_ls", "eslint", "pyright", "ruff", "html", "cssls" }
+
 return {
 	{
 		"neovim/nvim-lspconfig",
+		event = { "BufReadPre", "BufNewFile" },
 		dependencies = {
 			"williamboman/mason.nvim",
 			"williamboman/mason-lspconfig.nvim",
 		},
-
 		config = function()
-			-- Mason (kept for installing LSP servers)
+			-- Mason installs the server binaries.
 			require("mason").setup()
-
 			require("mason-lspconfig").setup({
-				ensure_installed = {
-					"lua_ls",
-					"ts_ls",
-					"eslint",
-					"pyright",
-					"ruff",
-					"html",
-					"cssls",
+				ensure_installed = servers,
+				automatic_enable = false, -- enabled explicitly below
+			})
+
+			-- lua_ls: know about Neovim's runtime, so `vim` isn't "undefined global".
+			vim.lsp.config("lua_ls", {
+				settings = {
+					Lua = {
+						runtime = { version = "LuaJIT" },
+						diagnostics = { globals = { "vim" } },
+						workspace = {
+							checkThirdParty = false,
+							library = { vim.env.VIMRUNTIME },
+						},
+					},
 				},
 			})
 
-			-- Shared keymaps
-			local on_attach = function(_, bufnr)
-				local opts = { buffer = bufnr }
-
-				vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-				vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-				vim.keymap.set("n", "<leader>lr", vim.lsp.buf.rename, opts)
-				vim.keymap.set("n", "<leader>la", vim.lsp.buf.code_action, opts)
-			end
-
-			-- =========================
-			-- LSP CONFIG (NEW API)
-			-- =========================
-
-			vim.lsp.config("lua_ls", {
-				on_attach = on_attach,
-			})
-
-			vim.lsp.config("ts_ls", {
-				on_attach = on_attach,
-			})
-
-			vim.lsp.config("eslint", {
-				on_attach = on_attach,
-			})
-
+			-- ruff organizes imports (via conform), so pyright doesn't also offer it.
 			vim.lsp.config("pyright", {
-				on_attach = on_attach,
+				settings = {
+					pyright = { disableOrganizeImports = true },
+				},
 			})
 
-			vim.lsp.config("ruff", {
-				on_attach = on_attach,
-			})
-
-			vim.lsp.config("html", {
-				on_attach = on_attach,
-			})
-
-			vim.lsp.config("cssls", {
-				on_attach = on_attach,
-			})
-
-			-- =========================
-			-- ENABLE SERVERS
-			-- =========================
-
-			vim.lsp.enable({
-				"lua_ls",
-				"ts_ls",
-				"eslint",
-				"pyright",
-				"ruff",
-				"html",
-				"cssls",
-			})
+			vim.lsp.enable(servers)
 		end,
 	},
 }

@@ -1,5 +1,7 @@
 -- ~/.config/nvim/lua/config/options.lua
--- Unified environment-specific options (laptop + phone)
+-- Every option, in one place (laptop + phone). Loaded from init.lua before
+-- plugins. Neovim is always UTF-8 internally, so 'encoding' and
+-- scriptencoding aren't set.
 
 local is_termux = vim.g.is_termux
 
@@ -10,17 +12,22 @@ vim.opt.expandtab = true
 vim.opt.tabstop = 2
 vim.opt.softtabstop = 2
 vim.opt.shiftwidth = 2
+vim.opt.autoindent = true
+vim.opt.smartindent = true
 
 vim.opt.number = true
 vim.opt.cursorline = true
+vim.opt.signcolumn = "yes" -- gitsigns/diagnostics don't shift the text
+vim.opt.title = true
+
 vim.opt.hlsearch = true
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
 
-vim.opt.encoding = "utf-8"
+vim.opt.wildmode = { "longest", "list" }
+vim.opt.clipboard = "unnamedplus"
 vim.opt.fileencoding = "utf-8"
-vim.scriptencoding = "utf-8"
-
-vim.opt.autoindent = true
-vim.opt.smartindent = true
+vim.opt.undofile = true
 
 vim.opt.updatetime = is_termux and 2000 or 1000
 
@@ -61,7 +68,6 @@ if is_termux then
 	vim.api.nvim_echo({
 		{ "📱 Phone mode active - lightweight config loaded", "Title" },
 	}, false, {})
-
 else
 	--------------------------------------------------------
 	-- LAPTOP
@@ -70,7 +76,9 @@ else
 	vim.opt.termguicolors = true
 	vim.opt.showtabline = 2
 
-	vim.opt.grepprg = "rg --vimgrep --smart-case || grep -n $* /dev/null"
+	-- 'grepprg' is a single command, not a shell fallback chain.
+	vim.opt.grepprg = "rg --vimgrep --smart-case"
+	vim.opt.grepformat = "%f:%l:%c:%m"
 
 	vim.diagnostic.config({
 		virtual_text = true,

@@ -27,19 +27,11 @@ function M.pick()
 				actions.close(prompt_bufnr)
 
 				local selection = action_state.get_selected_entry()
-				local project = selection.value
-				local path = vim.fn.expand(project.path)
-
-				-- 🔥 THE IMPORTANT PART
-				vim.cmd("cd " .. path)
-        vim.cmd("lcd " .. path)
-
-				vim.notify("Switched to " .. project.name)
-
-				-- Open Telescope inside project
-				require("telescope.builtin").find_files({
-					cwd = path,
-				})
+				if not selection then
+					return
+				end
+				-- Same behaviour as the dashboard's project list.
+				require("core.workspace.switch").open_project(selection.value.path)
 			end)
 
 			return true

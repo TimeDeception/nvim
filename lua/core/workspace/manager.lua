@@ -20,7 +20,8 @@ local function read_json(path)
 	if not file then return {} end
 	local content = file:read("*a")
 	file:close()
-	return vim.fn.json_decode(content) or {}
+	local ok, data = pcall(vim.json.decode, content)
+	return (ok and type(data) == "table") and data or {}
 end
 
 local function write_json(path, data)
@@ -40,7 +41,10 @@ end
 ------------------------------------------------------------
 function M.get_registry()
 	ensure_dir()
-	return read_json(registry_file)
+	-- Drop entries that aren't absolute paths (older versions stored ".").
+	return vim.tbl_filter(function(p)
+		return type(p) == "string" and p:sub(1, 1) == "/"
+	end, read_json(registry_file))
 end
 
 function M.set_registry(data)
@@ -85,7 +89,7 @@ function M.open(path)
 		return
 	end
 
-	vim.cmd("cd " .. path)
+	vim.cmd.cd(vim.fn.fnameescape(path))
 	M.register(path)
 	require("core.workspace.sessions").load(path)
 end
@@ -94,11 +98,9 @@ end
 -- auto detect git root
 ------------------------------------------------------------
 function M.detect_root()
-	local git_dir = vim.fn.finddir(".git", ".;")
-	if git_dir ~= "" then
-		return vim.fn.fnamemodify(git_dir, ":h")
-	end
-	return cwd()
+	-- Absolute path of the enclosing git repo, else the working directory.
+	-- (finddir(".git", ".;") returned a relative ".git", so this used to give ".")
+	return vim.fs.root(cwd(), ".git") or cwd()
 end
 
 return M
